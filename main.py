@@ -6,6 +6,8 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.tools import tool
 from langchain.agents import create_openai_tools_agent, AgentExecutor
+from todoist_api_python.api import TodoistAPI
+
 
 load_dotenv()
 
@@ -13,21 +15,26 @@ todoist_api_key = os.getenv("TODOIST_API_KEY")
 gemini_api_key = os.getenv("GEMINI_API_KEY")
 
 
+todoist = TodoistAPI(todoist_api_key)
+
+
 @tool
-def add_task():
+def add_task(task, desc=None):
     """Add a new task to the user's list. Use this when the user wants to create or add tasks."""
-    print("Adding a task")
-    print("Task added")
+
+    todoist.add_task(content=task, description=desc)
 
 
 tools = [add_task]
 llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash", google_api_key=gemini_api_key, temperature=0.3
+    model="gemini-2.5-flash",
+    google_api_key=gemini_api_key,
+    temperature=0.3,
 )
 
 system_prompt = "You are a helpful assistant. You will help the user add task."
 
-user_input = "add a new task to buy milk"
+user_input = "add task to get a new tire"
 
 prompt = ChatPromptTemplate(
     [
